@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог курсов — Mustache.js</title>
+    <script src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6fa;
+            color: #1e293b;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #1e2438;
+            color: #fff;
+            padding: 20px;
+            transition: width 0.25s ease, padding 0.25s ease;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed {
+            width: 64px;
+            padding: 20px 12px;
+        }
+
+        .sidebar-toggle {
+            background: #334155;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar li {
+            white-space: nowrap;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar.collapsed .menu-text {
+            display: none;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 24px;
+        }
+
+        .courses {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .course-card h3 {
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .course-info {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .status {
+            margin-top: auto;
+            align-self: flex-start;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status.open {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.closed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-toggle" id="toggleMenu">☰ <span class="menu-text">Свернуть</span></button>
+        <ul>
+            <li>📚 <span class="menu-text">Все курсы</span></li>
+            <li>⭐ <span class="menu-text">Избранное</span></li>
+            <li>🎓 <span class="menu-text">Моё обучение</span></li>
+        </ul>
+    </aside>
+
+    <main class="main" id="app"></main>
+
+    <script id="page-tpl" type="x-tmpl-mustache">
+        <h1>{{title}}</h1>
+
+        <div class="courses">
+            {{#courses}}
+                <article class="course-card">
+                    <h3>{{name}}</h3>
+                    <div class="course-info">
+                        <p><strong>Продолжительность:</strong> {{duration}}</p>
+                        <p><strong>Стоимость:</strong> {{price}}</p>
+                        <p><strong>Уровень сложности:</strong> {{level}}</p>
+                    </div>
+
+                    {{#available}}
+                        <span class="status open">Открыта запись</span>
+                    {{/available}}
+                    {{^available}}
+                        <span class="status closed">Набор закрыт</span>
+                    {{/available}}
+                </article>
+            {{/courses}}
+        </div>
+    </script>
+
+    <script>
+        const data = {
+            title: "Каталог курсов программирования",
+            courses: [
+                {
+                    name: "Introduction to Web Development",
+                    duration: "3 месяца",
+                    price: "4 500 грн",
+                    level: "Начальный",
+                    available: true
+                },
+                {
+                    name: "Full Stack JavaScript",
+                    duration: "6 месяцев",
+                    price: "9 000 грн",
+                    level: "Средний",
+                    available: true
+                },
+                {
+                    name: "React & Redux",
+                    duration: "2 месяца",
+                    price: "5 200 грн",
+                    level: "Продвинутый",
+                    available: false
+                },
+                {
+                    name: "Game Development на Unity и C#",
+                    duration: "4 месяца",
+                    price: "7 800 грн",
+                    level: "Начальный",
+                    available: true
+                }
+            ]
+        };
+
+        const template = document.getElementById("page-tpl").innerHTML;
+        const rendered = Mustache.render(template, data);
+        document.getElementById("app").innerHTML = rendered;
+
+        const sidebar = document.getElementById("sidebar");
+        const toggleBtn = document.getElementById("toggleMenu");
+
+        toggleBtn.addEventListener("click", () => {
+            sidebar.classList.toggle("collapsed");
+        });
+    </script>
+</body>
+
+</html>
